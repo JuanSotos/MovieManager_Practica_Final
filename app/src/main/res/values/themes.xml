@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.MovieManager" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryDark">@color/primary_dark</item>
-        <item name="android:windowBackground">@color/background</item>
-        <item name="android:statusBarColor">@color/surface</item>
-        <item name="android:navigationBarColor">@color/surface</item>
+    <style name="Theme.MovieManager" parent="Theme.MaterialComponents.Light.DarkActionBar">
+        <item name="colorPrimary">@color/sienna</item>
+        <item name="colorPrimaryDark">@color/coffee</item>
+        <item name="colorAccent">@color/caramel</item>
+        <item name="android:windowBackground">@color/cream</item>
+        <item name="android:statusBarColor">@color/coffee</item>
+        <item name="android:navigationBarColor">@color/cream_warm</item>
+        <item name="android:textColorPrimary">@color/espresso</item>
+        <item name="android:textColorSecondary">@color/coffee</item>
     </style>
 </resources>

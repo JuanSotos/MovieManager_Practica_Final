@@ -7,6 +7,11 @@ import androidx.navigation.ui.setupWithNavController
 import com.juan.moviemanager.adapter.AdapterMovie
 import com.juan.moviemanager.data.model.Movie
 import com.juan.moviemanager.databinding.ActivityMainBinding
+import android.content.Intent
+import android.view.Menu
+import android.view.MenuItem
+import com.google.firebase.auth.FirebaseAuth
+import com.juan.moviemanager.ui.login.LoginActivity
 
 // 3. Implementar la interfaz del adaptador (patron del profesor)
 class MainActivity : AppCompatActivity(), AdapterMovie.OnRecyclerMovieListener {
@@ -35,4 +40,23 @@ class MainActivity : AppCompatActivity(), AdapterMovie.OnRecyclerMovieListener {
         bundle.putSerializable("movie", movie)
         navController.navigate(R.id.detailFragment, bundle)
     }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.main_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_logout -> {
+                FirebaseAuth.getInstance().signOut()
+                startActivity(Intent(this, LoginActivity::class.java))
+                finish()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+
 }

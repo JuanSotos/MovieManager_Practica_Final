@@ -4,7 +4,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment"
@@ -20,8 +21,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:menu="@menu/bottom_menu"
-        android:background="#1A1A2E"
-        app:itemIconTint="#E94560"
-        app:itemTextColor="#E94560" />
+        android:background="@color/cream_warm"
+        app:itemIconTint="@color/sienna"
+        app:itemTextColor="@color/sienna" />
 
 </LinearLayout>

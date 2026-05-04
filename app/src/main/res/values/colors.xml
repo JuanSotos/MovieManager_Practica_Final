@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#E94560</color>
-    <color name="primary_dark">#C73651</color>
-    <color name="background">#16213E</color>
-    <color name="surface">#1A1A2E</color>
-    <color name="white">#FFFFFF</color>
+    <color name="cream">#F5EBE0</color>
+    <color name="cream_warm">#E8D5C4</color>
+    <color name="caramel">#D4A574</color>
+    <color name="sienna">#A0522D</color>
+    <color name="coffee">#6F4E37</color>
+    <color name="espresso">#3D2817</color>
+    <color name="taupe">#B89B7A</color>
+
+    <color name="primary">#A0522D</color>
+    <color name="primary_dark">#6F4E37</color>
+    <color name="background">#F5EBE0</color>
+    <color name="surface">#E8D5C4</color>
+    <color name="on_surface">#3D2817</color>
 </resources>

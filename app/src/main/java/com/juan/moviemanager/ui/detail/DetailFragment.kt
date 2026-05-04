@@ -7,21 +7,19 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
-import com.juan.moviemanager.data.db.FavoriteMovie
-import com.juan.moviemanager.data.db.MovieManagerBD
+import com.juan.moviemanager.data.firebase.FavoritesRepository
 import com.juan.moviemanager.data.model.Movie
 import com.juan.moviemanager.databinding.FragmentDetailBinding
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class DetailFragment : Fragment() {
 
     private lateinit var binding: FragmentDetailBinding
+    private var isFav = false
+    private var movie: Movie? = null
 
-    @Suppress("DEPRECATION")
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
         binding = FragmentDetailBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -30,62 +28,62 @@ class DetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         @Suppress("DEPRECATION")
-        val movie = arguments?.getSerializable("movie") as? Movie ?: return
+        val m = arguments?.getSerializable("movie") as? Movie ?: return
+        movie = m
 
-        // Rellenar datos
-        binding.tvTitle.text = movie.title
-        binding.tvOverview.text = movie.overview
-        binding.tvRating.text = "Nota: ${movie.voteAverage}"
-        binding.tvDate.text = "Fecha: ${movie.releaseDate ?: "N/A"}"
-        binding.tvLanguage.text = "Idioma: ${movie.originalLanguage?.uppercase() ?: "N/A"}"
+        binding.tvTitle.text = m.title
+        binding.tvOverview.text = m.overview
+        binding.tvRating.text = "⭐ ${m.voteAverage}"
+        binding.tvDate.text = "📅 ${m.releaseDate ?: "N/A"}"
+        binding.tvLanguage.text = "🌐 ${m.originalLanguage?.uppercase() ?: "N/A"}"
 
-        // Cargar imagenes con Glide (elemento multimedia)
-        Glide.with(this).load(movie.getBackdropUrl()).into(binding.ivBackdrop)
-        Glide.with(this).load(movie.getPosterUrl()).into(binding.ivPoster)
+        Glide.with(this).load(m.getBackdropUrl()).into(binding.ivBackdrop)
+        Glide.with(this).load(m.getPosterUrl()).into(binding.ivPoster)
 
-        // Comprobar si ya es favorito usando Room
-        GlobalScope.launch(Dispatchers.IO) {
-            val database = MovieManagerBD.getInstance(requireContext().applicationContext)
-            val result = database.favoriteDAO().getById(movie.id)
-            withContext(Dispatchers.Main) {
-                if (result.isNotEmpty()) {
-                    binding.btnFavorite.text = "★ En favoritos"
-                } else {
-                    binding.btnFavorite.text = "☆ Añadir a favoritos"
-                }
+        checkFavoriteState()
+
+        binding.btnFavorite.setOnClickListener {
+            toggleFavorite()
+        }
+    }
+
+    private fun checkFavoriteState() {
+        val m = movie ?: return
+        FavoritesRepository.isFavorite(m.id) { fav ->
+            isFav = fav
+            if (isAdded) {
+                binding.btnFavorite.text = if (fav) "★ En favoritos" else "☆ Añadir a favoritos"
             }
         }
+    }
 
-        // Boton de favoritos
-        binding.btnFavorite.setOnClickListener {
-            GlobalScope.launch(Dispatchers.IO) {
-                val database = MovieManagerBD.getInstance(requireContext().applicationContext)
-                val result = database.favoriteDAO().getById(movie.id)
-
-                if (result.isNotEmpty()) {
-                    // Ya es favorito -> eliminar
-                    database.favoriteDAO().deleteById(movie.id)
-                    withContext(Dispatchers.Main) {
-                        binding.btnFavorite.text = "☆ Añadir a favoritos"
-                        Toast.makeText(requireContext(), "Eliminada de favoritos", Toast.LENGTH_SHORT).show()
-                    }
-                } else {
-                    // No es favorito -> insertar
-                    val fav = FavoriteMovie(
-                        title = movie.title,
-                        overview = movie.overview,
-                        posterPath = movie.posterPath,
-                        backdropPath = movie.backdropPath,
-                        voteAverage = movie.voteAverage,
-                        releaseDate = movie.releaseDate,
-                        originalLanguage = movie.originalLanguage
-                    )
-                    fav.id = movie.id
-                    database.favoriteDAO().insert(fav)
-                    withContext(Dispatchers.Main) {
-                        binding.btnFavorite.text = "★ En favoritos"
-                        Toast.makeText(requireContext(), "Añadida a favoritos", Toast.LENGTH_SHORT).show()
-                    }
+    private fun toggleFavorite() {
+        val m = movie ?: return
+        if (isFav) {
+            FavoritesRepository.removeFavorite(m.id) { ok ->
+                if (!isAdded) return@removeFavorite
+                if (ok) {
+                    isFav = false
+                    binding.btnFavorite.text = "☆ Añadir a favoritos"
+                    Toast.makeText(requireContext(), "Eliminada de favoritos", Toast.LENGTH_SHORT).show()
+                }
+            }
+        } else {
+            FavoritesRepository.addFavorite(
+                movieId = m.id,
+                title = m.title,
+                posterPath = m.posterPath,
+                backdropPath = m.backdropPath,
+                voteAverage = m.voteAverage,
+                releaseDate = m.releaseDate,
+                overview = m.overview,
+                originalLanguage = m.originalLanguage
+            ) { ok ->
+                if (!isAdded) return@addFavorite
+                if (ok) {
+                    isFav = true
+                    binding.btnFavorite.text = "★ En favoritos"
+                    Toast.makeText(requireContext(), "Añadida a favoritos", Toast.LENGTH_SHORT).show()
                 }
             }
         }
